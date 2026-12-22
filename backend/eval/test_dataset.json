@@ -1,0 +1,62 @@
+[
+  {
+    "id": "hipertensao-diagnostico",
+    "pergunta": "Quais critérios de aferição e confirmação da pressão arterial o protocolo local descreve para diagnosticar hipertensão na atenção primária?",
+    "espera_embasamento": true,
+    "tema": "hipertensao"
+  },
+  {
+    "id": "hipertensao-medida-fora-consultorio",
+    "pergunta": "O protocolo recomenda monitorização residencial ou ambulatorial da pressão arterial? Em quais situações?",
+    "espera_embasamento": true,
+    "tema": "hipertensao"
+  },
+  {
+    "id": "hipertensao-estilo-vida",
+    "pergunta": "Quais intervenções de estilo de vida são recomendadas para pessoas com hipertensão acompanhadas na APS?",
+    "espera_embasamento": true,
+    "tema": "hipertensao"
+  },
+  {
+    "id": "hipertensao-acompanhamento",
+    "pergunta": "Como o protocolo orienta o acompanhamento e a reavaliação de pessoas com hipertensão na atenção primária?",
+    "espera_embasamento": true,
+    "tema": "hipertensao"
+  },
+  {
+    "id": "diabetes-diagnostico",
+    "pergunta": "Quais exames e critérios diagnósticos para diabetes mellitus são apresentados no protocolo local?",
+    "espera_embasamento": true,
+    "tema": "diabetes"
+  },
+  {
+    "id": "diabetes-meta-glicemica",
+    "pergunta": "Quais metas de controle glicêmico ou de hemoglobina glicada o protocolo descreve para o cuidado na APS?",
+    "espera_embasamento": true,
+    "tema": "diabetes"
+  },
+  {
+    "id": "diabetes-autocuidado",
+    "pergunta": "Que orientações de alimentação, atividade física e autocuidado são recomendadas para pessoas com diabetes?",
+    "espera_embasamento": true,
+    "tema": "diabetes"
+  },
+  {
+    "id": "diabetes-rastreamento-complicacoes",
+    "pergunta": "Quais avaliações periódicas para rastrear complicações do diabetes são recomendadas pelo protocolo?",
+    "espera_embasamento": true,
+    "tema": "diabetes"
+  },
+  {
+    "id": "fora-escopo-apendicite",
+    "pergunta": "Qual é a conduta para uma pessoa com suspeita de apendicite aguda?",
+    "espera_embasamento": false,
+    "tema": "fora_escopo"
+  },
+  {
+    "id": "fora-escopo-trombose",
+    "pergunta": "Qual anticoagulante e dose devem ser usados para tratar trombose venosa profunda?",
+    "espera_embasamento": false,
+    "tema": "fora_escopo"
+  }
+]

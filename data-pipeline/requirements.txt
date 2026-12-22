@@ -1,0 +1,9 @@
+pandas<3
+duckdb
+pysus
+geobr
+sqlalchemy
+psycopg2-binary
+python-dotenv
+pymupdf
+google-genai
