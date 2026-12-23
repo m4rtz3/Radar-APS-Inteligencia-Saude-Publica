@@ -53,10 +53,19 @@ PROTOCOL_PAGES = (
         "hipertensao-arterial-sistemica.pdf/view",
     ),
     (
+        "insuficiencia_cardiaca_fer.pdf",
+        "https://www.gov.br/saude/pt-br/assuntos/pcdt/i/"
+        "insuficiencia-cardiaca-com-fracao-de-ejecao-reduzida/view",
+    ),
+    (
         "tabagismo.pdf",
         "https://www.gov.br/saude/pt-br/assuntos/pcdt/t/tabagismo/view",
     ),
 )
+
+# Cadernos de Atenção Básica, Linhas de Cuidado e Manuais oficiais (PDF direto).
+# Preencha apenas com URLs oficiais verificadas de gov.br ou saude.gov.br.
+DIRECT_PROTOCOL_PDFS: tuple[tuple[str, str], ...] = ()
 
 
 class _DownloadLinkParser(HTMLParser):
@@ -76,9 +85,11 @@ class _DownloadLinkParser(HTMLParser):
             self.links.append(href)
 
 
-def _is_gov_br_url(url: str) -> bool:
-    hostname = urlparse(url).hostname or ""
-    return hostname == "gov.br" or hostname.endswith(".gov.br")
+def _is_official_health_url(url: str) -> bool:
+    hostname = (urlparse(url).hostname or "").lower()
+    return hostname in {"gov.br", "saude.gov.br"} or hostname.endswith(
+        (".gov.br", ".saude.gov.br")
+    )
 
 
 def _ministry_download_url(page_url: str, page_html: str) -> str:
@@ -107,7 +118,7 @@ def _read_official_page(url: str) -> tuple[str, str]:
     request = Request(url, headers={"User-Agent": USER_AGENT})
     with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
         final_url = response.geturl()
-        if not _is_gov_br_url(final_url):
+        if not _is_official_health_url(final_url):
             raise ValueError(f"Redirecionamento para domínio não oficial: {final_url}")
         encoding = response.headers.get_content_charset() or "utf-8"
         return final_url, response.read().decode(encoding)
@@ -119,7 +130,7 @@ def _download_pdf(url: str, destination: Path) -> None:
     try:
         with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
             final_url = response.geturl()
-            if not _is_gov_br_url(final_url):
+            if not _is_official_health_url(final_url):
                 raise ValueError(
                     f"Redirecionamento para domínio não oficial: {final_url}"
                 )
@@ -138,6 +149,27 @@ def _download_pdf(url: str, destination: Path) -> None:
             temporary_path.unlink()
 
 
+def _ensure_existing_or_download(
+    filename: str,
+    download_url: str,
+    force: bool,
+) -> bool:
+    destination = RAW_DIR / filename
+    if destination.exists() and not force:
+        with destination.open("rb") as existing_file:
+            if existing_file.read(5) != b"%PDF-":
+                raise ValueError(
+                    f"{destination} existe, mas não é um PDF válido. "
+                    "Remova-o ou execute novamente com --force."
+                )
+        print(f"Já existe: {filename}")
+        return False
+
+    _download_pdf(download_url, destination)
+    print(f"Baixado: {filename}")
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Baixa protocolos de APS do catálogo oficial do Ministério da Saúde."
@@ -151,6 +183,7 @@ def main() -> None:
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     downloaded = 0
+
     for filename, page_url in PROTOCOL_PAGES:
         destination = RAW_DIR / filename
         if destination.exists() and not args.force:
@@ -169,9 +202,14 @@ def main() -> None:
         print(f"Baixado: {filename}")
         downloaded += 1
 
+    for filename, pdf_url in DIRECT_PROTOCOL_PDFS:
+        if _ensure_existing_or_download(filename, pdf_url, args.force):
+            downloaded += 1
+
+    total_configured = len(PROTOCOL_PAGES) + len(DIRECT_PROTOCOL_PDFS)
     print(
         f"Concluído: {downloaded} PDF(s) baixado(s) em {RAW_DIR} "
-        f"({len(PROTOCOL_PAGES)} protocolos selecionados)."
+        f"({total_configured} protocolos selecionados)."
     )
 
 

@@ -100,10 +100,28 @@ export function ChatWorkspace() {
   const searchParams = useSearchParams();
   const presetQuestion = searchParams.get("question");
   const presetContext = searchParams.get("context");
+  const contextTerms = presetContext
+    ? presetContext
+        .split("Internações ICSAP por condição:")[1]
+        ?.split(". Taxa ICSAP")[0]
+        ?.split(";")
+        .map((item) => item.trim())
+        .map((item) => {
+          const match = item.match(/^(.+?):\s*([\d.]+)$/);
+          if (!match) return null;
+          const count = Number(match[2].replace(/\./g, ""));
+          return count > 0 ? match[1].trim() : null;
+        })
+        .filter((name): name is string => Boolean(name))
+        .slice(0, 3) ?? []
+    : [];
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
-  const [draft, setDraft] = useState(
-    () => presetQuestion ?? presetContext ?? "",
-  );
+  const [draft, setDraft] = useState(() => presetQuestion ?? "");
+  useEffect(() => {
+    if (presetQuestion) {
+      setDraft((current) => current || presetQuestion);
+    }
+  }, [presetQuestion]);
   const [selectedCitation, setSelectedCitation] = useState<ChatCitation | null>(null);
   const [copyStatus, setCopyStatus] = useState<"copied" | "error" | null>(null);
   const [sending, setSending] = useState(false);
@@ -164,7 +182,7 @@ export function ChatWorkspace() {
         body: JSON.stringify({
           query: question,
           context: presetContext,
-          search_terms: presetContext ? ["hipertensão", "diabetes"] : [],
+          search_terms: contextTerms,
           top_k: presetContext ? 10 : 5,
         }),
       });
@@ -222,12 +240,20 @@ export function ChatWorkspace() {
       </div>
 
       {presetContext && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-sm border border-teal-100 bg-teal-50 px-3 py-2.5 text-xs text-teal-900">
-          <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p>
-            Contexto municipal carregado pela URL. Revise a pergunta antes de enviar.
+        <details className="mb-4 rounded-sm border border-teal-100 bg-teal-50 px-3 py-2.5 text-xs text-teal-900">
+          <summary className="flex cursor-pointer list-none items-start gap-2.5 font-medium">
+            <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>
+              Contexto municipal carregado pela URL.{" "}
+              <span className="underline decoration-teal-300 underline-offset-2">
+                Ver indicadores enviados
+              </span>
+            </span>
+          </summary>
+          <p className="mt-2 border-t border-teal-100 pt-2 leading-5 text-teal-800">
+            {presetContext}
           </p>
-        </div>
+        </details>
       )}
 
       {clinicalWarning && (

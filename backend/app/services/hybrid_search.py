@@ -124,9 +124,10 @@ HYBRID_SEARCH_SQL = sql_text(
         pagina_inicial,
         pagina_final,
         conteudo,
+        rrf_score + CASE WHEN is_topic_best THEN 0.005 ELSE 0.0 END AS final_score,
         rrf_score
     FROM fused_results
-    ORDER BY is_topic_best DESC, rrf_score DESC
+    ORDER BY final_score DESC, rrf_score DESC
     LIMIT :top_k
     """
 )

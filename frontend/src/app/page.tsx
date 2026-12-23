@@ -211,14 +211,26 @@ function MunicipalityPanel({
 
   function consultProtocols() {
     const categoryContext = comparison
-      .map(
-        (category) =>
-          category.total === null
-            ? null
-            : `${category.name}: ${formatNumber(category.total)}`,
+      .map((category) =>
+        category.total === null
+          ? null
+          : `${category.name}: ${formatNumber(category.total)}`,
       )
       .filter((category): category is string => category !== null)
       .join("; ");
+
+    const topConditions = comparison
+      .filter((category): category is typeof category & { total: number } =>
+        category.total !== null && category.total > 0,
+      )
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 3);
+
+    const rateText =
+      municipality.taxa_icsap_100k === null
+        ? "taxa indisponível"
+        : `${decimalFormat.format(municipality.taxa_icsap_100k)} ICSAP/100 mil hab.`;
+
     const context = [
       `Município: ${municipality.nome} (${municipality.codigo_ibge}).`,
       `População estimada: ${formatNumber(municipality.populacao_estimada)}.`,
@@ -230,13 +242,28 @@ function MunicipalityPanel({
           : decimalFormat.format(municipality.taxa_icsap_100k)
       }.`,
     ].join(" ");
+
+    const topSummary = topConditions
+      .map((c) => `${c.name.toLocaleLowerCase("pt-BR")} (${formatNumber(c.total)})`)
+      .join(", ");
+
     const question =
-      "Quais orientações dos protocolos nacionais disponíveis são relevantes " +
-      "para reduzir as internações sensíveis à atenção primária deste município?";
-    router.push(
-      `/assistente?question=${encodeURIComponent(question)}` +
-        `&context=${encodeURIComponent(context)}`,
-    );
+      topConditions.length > 0
+        ? `Considerando ${municipality.nome} (${rateText}, ${formatNumber(municipality.qtd_ubs)} UBS), quais orientações dos protocolos nacionais disponíveis são relevantes para reduzir internações por ${topSummary}?`
+        : `Quais orientações dos protocolos nacionais disponíveis são relevantes para reduzir as internações sensíveis à atenção primária em ${municipality.nome}?`;
+
+    const params = new URLSearchParams({
+      question,
+      context,
+    });
+    if (topConditions.length > 0) {
+      params.set(
+        "terms",
+        topConditions.map((c) => c.name.toLocaleLowerCase("pt-BR")).join(","),
+      );
+    }
+
+    router.push(`/assistente?${params.toString()}`);
   }
 
   return (
