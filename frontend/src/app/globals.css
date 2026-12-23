@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  color-scheme: light;
+  --background: #F4F5F2;
+  --surface: #FFFFFF;
+  --surface-muted: #EAECE8;
+  --border: #D5DAD5;
+  --foreground: #17201E;
+  --text-secondary: #4F5D59;
+  --accent: #1F5A4F;
+  --alert: #B4532A;
+  --shadow-sm: 0 1px 2px rgb(23 32 30 / 8%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-alert: var(--alert);
+  --color-teal-950: #143D36;
+  --color-teal-900: #194A40;
+  --color-teal-800: #1F5A4F;
+  --color-teal-700: #2D6F63;
+  --color-teal-600: #46877B;
+  --color-teal-100: #DDEAE5;
+  --color-teal-50: #EDF3F0;
+  --color-slate-950: #17201E;
+  --color-slate-900: #17201E;
+  --color-slate-800: #293632;
+  --color-slate-700: #3D4B46;
+  --color-slate-600: #4F5D59;
+  --color-slate-500: #4F5D59;
+  --color-slate-400: #7B8782;
+  --color-slate-300: #D5DAD5;
+  --color-slate-200: #D5DAD5;
+  --color-slate-100: #D5DAD5;
+  --color-slate-50: #EAECE8;
+  --color-amber-900: #76381F;
+  --color-amber-800: #8F4326;
+  --color-amber-700: #B4532A;
+  --color-amber-600: #B4532A;
+  --color-amber-200: #E6C9BA;
+  --color-amber-100: #F0DED4;
+  --color-amber-50: #F7EEE9;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-card {
+  box-shadow: none;
+}
+
+.leaflet-container {
+  z-index: 0;
+  background: var(--surface-muted);
+  font: inherit;
+}
+
+.municipality-basemap {
+  filter: grayscale(0.9) saturate(0.35) opacity(0.45);
+}
+
+.project-guide-panel {
+  display: none;
+}
+
+.project-guide:hover .project-guide-panel,
+.project-guide:focus-within .project-guide-panel,
+.project-guide[open] .project-guide-panel {
+  display: block;
+}
+
+.leaflet-tooltip {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--foreground);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.typing-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--accent);
+  animation: typing 1.1s infinite ease-in-out;
+}
+
+.animation-delay-150 {
+  animation-delay: 150ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
