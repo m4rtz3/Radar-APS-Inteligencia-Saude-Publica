@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic_core import ValidationError
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -136,6 +137,9 @@ def _judge_case(
             temperature=0,
         ),
     )
+    if response is None:
+        raise RuntimeError("O juiz Gemini não retornou resposta.")
+
     parsed = getattr(response, "parsed", None)
     if isinstance(parsed, JudgeScores):
         return parsed
@@ -143,8 +147,13 @@ def _judge_case(
         return JudgeScores.model_validate(parsed)
     response_text = getattr(response, "text", None)
     if response_text:
-        return JudgeScores.model_validate_json(response_text)
-    raise RuntimeError("O juiz Gemini retornou um resultado estruturado vazio.")
+        try:
+            return JudgeScores.model_validate_json(response_text)
+        except ValidationError as error:
+            raise RuntimeError(
+                "O juiz não retornou uma resposta no formato JudgeScores."
+            ) from error
+    raise RuntimeError("O juiz retornou uma resposta estruturada vazia.")
 
 
 def _markdown_cell(value: Any) -> str:

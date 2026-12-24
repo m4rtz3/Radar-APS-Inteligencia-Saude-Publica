@@ -54,7 +54,12 @@ class ChatRouteTests(unittest.TestCase):
             session=session,
             search_terms=[],
         )
-        answer.assert_awaited_once_with(query, chunks, context=context)
+        answer.assert_awaited_once_with(
+            query,
+            chunks,
+            context=context,
+            history=[],
+        )
 
 
 if __name__ == "__main__":

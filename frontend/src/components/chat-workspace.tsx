@@ -100,6 +100,28 @@ export function ChatWorkspace() {
   const searchParams = useSearchParams();
   const presetQuestion = searchParams.get("question");
   const presetContext = searchParams.get("context");
+  const presetIbge = searchParams.get("codigo_ibge");
+  const presetNome = searchParams.get("municipio");
+  const presetRegiao = searchParams.get("regiao_saude");
+  const presetPop = searchParams.get("populacao_estimada");
+  const presetUbs = searchParams.get("qtd_ubs");
+  const presetEsf = searchParams.get("cobertura_esf_pct");
+  const presetTaxa = searchParams.get("taxa_icsap_100k");
+  const presetVul = searchParams.get("indice_vulnerabilidade");
+
+  const municipioContext =
+    presetIbge || presetNome || presetRegiao || presetTaxa || presetVul
+      ? {
+          codigo_ibge: presetIbge && /^\d{6}$/.test(presetIbge) ? presetIbge : null,
+          nome: presetNome || null,
+          regiao_saude: presetRegiao || null,
+          populacao_estimada: presetPop ? Number(presetPop) : null,
+          qtd_ubs: presetUbs ? Number(presetUbs) : null,
+          cobertura_esf_pct: presetEsf ? Number(presetEsf) : null,
+          taxa_icsap_100k: presetTaxa ? Number(presetTaxa) : null,
+          indice_vulnerabilidade: presetVul ? Number(presetVul) : null,
+        }
+      : null;
   const contextTerms = presetContext
     ? presetContext
         .split("Internações ICSAP por condição:")[1]
@@ -175,6 +197,14 @@ export function ChatWorkspace() {
       { id: crypto.randomUUID(), role: "user", content: question },
     ]);
 
+    const historyPayload = messages
+      .filter((item) => item.id !== "welcome" && !item.error)
+      .slice(-6)
+      .map((item) => ({
+        role: item.role,
+        content: item.content,
+      }));
+
     try {
       const response = await fetch("/api/v1/chat/protocolos", {
         method: "POST",
@@ -182,8 +212,10 @@ export function ChatWorkspace() {
         body: JSON.stringify({
           query: question,
           context: presetContext,
+          municipio_context: municipioContext,
+          history: historyPayload,
           search_terms: contextTerms,
-          top_k: presetContext ? 10 : 5,
+          top_k: presetContext || municipioContext ? 10 : 5,
         }),
       });
       if (!response.ok) {
